@@ -23,7 +23,7 @@
 
 ;; Core
 (load-file "~/.emacs.d/core/keybindings.el")
-(load-file "~/.emacs.d/core/editing.el")
+(load-file "~/.emacs.d/core/editing.el")t
 (load-file "~/.emacs.d/core/clipboard.el")
 (load-file "~/.emacs.d/core/ui.el")
 
@@ -45,23 +45,26 @@
 
 ;; Themes
 (add-to-list 'custom-theme-load-path
-             (expand-file-name "themes" user-emacs-directory))
+            (expand-file-name "themes" user-emacs-directory))
 
+;; (load-theme 'horizon :no-confirm)
 ;; (load-theme 'skull :no-confirm)
-(load-theme 'naysayer :no-confirm)
+;; (load-theme 'snaysayer :no-confirm)
+(load-theme 'cyrus-lighter-dark :no-confirm)
+
 (custom-set-variables
  ;; custom-set-variables was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  '(package-selected-packages
-   '(auctex cape consult corfu counsel diff-hl doom-modeline hl-todo
-            json-mode kind-icon markdown-preview-mode material-icon
-            move-text multiple-cursors nerd-icons-dired no-littering
-            sideline-flymake spaceline telephone-line toml-mode
-            treemacs-all-the-icons treemacs-magit treemacs-nerd-icons
-            treemacs-projectile vertico web-mode
+   '(auctex cape centaur-tabs consult corfu diff-hl hl-todo json-mode
+            kind-icon markdown-mode material-icon multiple-cursors
+            nerd-icons no-littering sideline-flymake toml-mode
+            treemacs-magit treemacs-projectile vertico web-mode
             whitespace-cleanup-mode yaml-mode))
+ '(package-vc-selected-packages
+   '((material-icon :url "https://github.com/zHaOdANiuu/material-icon.el")))
  '(safe-local-variable-directories '("/home/tahad/Code/Cyrus/Cyrus/")))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
