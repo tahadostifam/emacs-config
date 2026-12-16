@@ -1,67 +1,96 @@
 (defvar cyrus-mode-hook nil)
 
+(defcustom cyrus-indent-offset 4
+  "Number of spaces for each indentation step in `cyrus-mode'."
+  :type 'integer
+  :group 'languages)
+
 (defvar cyrus-mode-syntax-table
   (let ((table (make-syntax-table)))
-
-    ;; // comments
+    ;; // and /* */ comments
     (modify-syntax-entry ?/ ". 124b" table)
     (modify-syntax-entry ?* ". 23" table)
     (modify-syntax-entry ?\n "> b" table)
 
-    ;; strings
+    ;; delimiters and braces
+    (modify-syntax-entry ?\{ "(}" table)
+    (modify-syntax-entry ?\} "){" table)
+    (modify-syntax-entry ?\( "()" table)
+    (modify-syntax-entry ?\) ")(" table)
+    (modify-syntax-entry ?\[ "(]" table)
+    (modify-syntax-entry ?\] ")[" table)
+
+    ;; strings & chars
     (modify-syntax-entry ?\" "\"" table)
     (modify-syntax-entry ?\' "\"" table)
+    (modify-syntax-entry ?\\ "\\" table)
+
+    ;; underscore is part of word/symbol
+    (modify-syntax-entry ?_ "_" table)
 
     table)
   "Syntax table for Cyrus mode.")
 
+(defun cyrus--calculate-indent ()
+  "Calculate proper indentation column for the current line in `cyrus-mode'."
+  (save-excursion
+    (beginning-of-line)
+    (let* ((ppss (syntax-ppss))
+           (depth (nth 0 ppss))
+           (in-string (nth 3 ppss))
+           (in-comment (nth 4 ppss)))
+      (cond
+       ;; Inside a multi-line string: keep existing indentation
+       (in-string (current-indentation))
+       ;; Inside a /* ... */ block comment: align with '*' or comment start
+       (in-comment
+        (let ((comment-start-pos (nth 8 ppss)))
+          (save-excursion
+            (goto-char comment-start-pos)
+            (let ((col (current-column)))
+              (if (save-excursion
+                    (forward-line 0)
+                    nil)
+                  col
+                (+ col 1))))))
+       (t
+        (let ((indent (* depth cyrus-indent-offset)))
+          ;; Dedent if line starts with closing brace/paren/bracket
+          (when (looking-at "^[ \t]*[]})]")
+            (setq indent (max 0 (- indent cyrus-indent-offset))))
+          indent))))))
+
+(defun cyrus-indent-line ()
+  "Indent current line for `cyrus-mode'."
+  (interactive)
+  (let ((target (cyrus--calculate-indent))
+        (pos (- (point-max) (point))))
+    (unless (= (current-indentation) target)
+      (save-excursion
+        (beginning-of-line)
+        (delete-horizontal-space)
+        (indent-to target)))
+    (when (< (current-column) target)
+      (move-to-column target))
+    (ignore pos)))
+
 (defconst cyrus-keywords
   '("if" "else" "goto"
-    "for" "foreach" "while"
-    "switch" "case" "default"
-    "break" "continue" "return"
-    "repr" "align"
-    "pub" "mod"
-    "defer"
-    "fn"
-    "import" "as"
-    "var" "const"
-    "type"
-    "dynamic"
-    "struct"
-    "enum"
-    "union"
-    "interface"
-    "macro"
-    "weak"
-    "linkonce"
-    "callconv"
-    "naked"
-    "noreturn"
-    "hot"
-    "cold"
-    "dllimport"
-    "dllexport"
-    "optsize"
-    "optnone"
-    "no_sanitize"
-    "nounwind"
-    "section"
-    "extern"
-    "inline"))
+    "for" "while"
+    "switch" "case" "break" "continue" "return"
+    "pub" "static" "mod" "defer"
+    "fn" "import" "as"
+    "var" "const" "type" "dynamic"
+    "struct" "enum" "union" "interface"
+    "extern" "comptime" "effect" "from" "try" "catch"))
 
 (defconst cyrus-builtin-types
-  '("int"
-    "int8" "int16" "int32" "int64" "int128"
-    "uint"
+  '("int8" "int16" "int32" "int64" "int128"
     "uint8" "uint16" "uint32" "uint64" "uint128"
     "intptr" "uintptr"
     "isize" "usize"
     "float16" "float32" "float64" "float128"
-    "bool"
-    "char"
-    "void"
-    "any"))
+    "bool" "void"))
 
 (defconst cyrus-constants
   '("true" "false" "null" "undefined"))
@@ -142,8 +171,15 @@
   (setq-local font-lock-defaults
               '(cyrus-font-lock-keywords))
 
+  (setq-local indent-line-function #'cyrus-indent-line)
+  (setq-local tab-width cyrus-indent-offset)
+  (setq-local indent-tabs-mode nil)
+  (setq-local electric-indent-chars
+              (append '(?\{ ?\} ?\( ?\) ?\[ ?\] ?\;) electric-indent-chars))
+
   (setq-local comment-start "// ")
-  (setq-local comment-end ""))
+  (setq-local comment-end "")
+  (setq-local comment-start-skip "//+\\s-*\\|/\\*+\\s-*"))
 
 ;;;###autoload
 (add-to-list 'auto-mode-alist '("\\.cyrus\\'" . cyrus-mode))

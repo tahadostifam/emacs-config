@@ -1,21 +1,26 @@
+;; Indentation
 (setq-default indent-tabs-mode nil)
 (setq-default tab-width 4)
 (setq tab-width 4)
 (setq standard-indent 4)
-(setq indent-line-function 'indent-relative)
 (setq tab-always-indent 'complete)
 
-(global-set-key (kbd "TAB") 'insert-4-spaces)
-(defun insert-4-spaces ()
-  (interactive)
-  (insert "    "))
+;; Modern editing defaults
+(delete-selection-mode 1)
+(electric-pair-mode 1)
+(save-place-mode 1)
+(global-auto-revert-mode 1)
+(setq global-auto-revert-non-file-buffers t)
 
+;; Multiple cursors
 (use-package multiple-cursors
   :ensure t
   :bind (("C->" . mc/mark-next-like-this)
+         ("C-M-." . mc/mark-next-like-this)
          ("C-<" . mc/mark-previous-like-this)
          ("C-c C-<" . mc/mark-all-like-this)))
 
+;; Clean up trailing whitespace on save (only if file was initially clean)
 (use-package whitespace-cleanup-mode
   :ensure t
   :config

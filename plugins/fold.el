@@ -29,7 +29,7 @@
   (define-key my/fold-map (kbd "2")
               (lambda () (interactive) (my/hs-hide-level 2)))
 
-  (define-key my/fold-map (kbd "3")1
+  (define-key my/fold-map (kbd "3")
               (lambda () (interactive) (my/hs-hide-level 3)))
 
   (define-key my/fold-map (kbd "4")

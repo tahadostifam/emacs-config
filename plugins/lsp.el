@@ -104,15 +104,6 @@
   (tab-always-indent 'complete)
   (completion-cycle-threshold 3))
 
-;; richer annotations
-(use-package kind-icon
-  :ensure t
-  :after corfu
-  :custom
-  (kind-icon-default-face 'corfu-default)
-  :config
-  (add-to-list 'corfu-margin-formatters #'kind-icon-margin-formatter))
-
 ;; minibuffer completion improvements
 (use-package cape
   :ensure t
